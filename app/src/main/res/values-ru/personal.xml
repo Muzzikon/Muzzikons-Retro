@@ -1,0 +1,66 @@
+<resources>
+    <string-array name="credit_roles">
+        <item>Все треки</item>
+        <item>Сольные работы</item>
+        <item>Коллаборации</item>
+        <item>Ремиксы</item>
+        <item>Гостевое участие</item>
+    </string-array>
+    <string name="project_link">Связанный проект · %1$s</string>
+    <string name="refresh_personal">Обновить библиотеку</string>
+    <string name="personal_folders">Папки с музыкой</string>
+    <string name="recursive_folder">С подпапками</string>
+    <string name="exclude_folder">Исключить папку</string>
+    <string name="full_scan_personal">Полное сканирование</string>
+    <string name="add_folder_personal">Добавить папку</string>
+    <string name="folder_hint">Без выбранных папок используется системная медиатека.</string>
+    <string name="scan_result">Проверено %1$d · обновлено %2$d · ошибок %3$d</string>
+    <string name="local_folder">Выберите папку в локальном хранилище</string>
+    <string name="refreshing_library">Обновляем библиотеку…</string>
+    <string name="refresh_failure">Не удалось обновить библиотеку</string>
+    <string name="direct_only">Только эта папка</string>
+    <string name="remove_rule">Убрать правило</string>
+    <string name="exact_credit">Точно по артисту</string>
+    <string name="personal_done">Готово</string>
+    <string name="personal_start">Сканировать</string>
+    <string name="folder_edit_hint">Нажмите на папку, чтобы изменить правило или убрать её из списка.</string>
+    <string name="full_scan_warning">Система повторно проверит все доступные файлы. Это может занять несколько минут. Для новых треков достаточно команды «Обновить библиотеку».</string>
+    <string name="personal_search_hint">Трек, артист или альбом</string>
+    <string name="exact_hint">Введите полное имя артиста без названия трека</string>
+    <string name="personal_editor">Открыть в TagCleaner</string>
+    <string name="role_filter">Выбрать роль исполнителя</string>
+    <string name="by_title">По названию</string>
+    <string name="by_credit">По артисту</string>
+    <string name="credit_solo">Свои треки</string>
+    <string name="credit_joint">Коллаборации</string>
+    <string name="credit_remix">Ремиксы артиста</string>
+    <string name="credit_guest">Гостевое участие</string>
+    <string name="credit_others">Другие ремиксы на треки артиста</string>
+    <string name="credit_partial">Похожие имена</string>
+    <string name="vk_action">ВК</string>
+    <string name="vk_title">Сверка с ВК</string>
+    <string name="vk_guide">Вставьте список или откройте TXT, TSV или M3U в UTF-8. По одному треку на строку в формате «Артист — Название». Имена и названия хранятся на устройстве. Вход в ВК не требуется.</string>
+    <string name="vk_file">Открыть список</string>
+    <string name="vk_paste">Вставить список</string>
+    <string name="vk_compare">Сравнить</string>
+    <string name="vk_forget">Забыть список</string>
+    <string name="vk_bad">Не удалось прочитать список. Проверьте формат и размер до 2 МБ и 20 000 треков.</string>
+    <string name="vk_count">В списке %1$d   ·   Найдено %2$d   ·   Пропущено %3$d</string>
+    <string name="vk_added">Новые из списка</string>
+    <string name="vk_missing">Нет на устройстве</string>
+    <string name="vk_review">Сверить исполнителя</string>
+    <string name="vk_search">Найти релиз на площадке. Проверьте автора публикации и условия скачивания на странице релиза.</string>
+    <string name="vk_save">Запомнить список</string>
+    <string name="vk_busy">Сравниваю…</string>
+    <string name="vk_empty">Нет треков для проверки</string>
+    <string name="vk_open_error">Браузер недоступен</string>
+    <string name="vk_known">Сохранённый список · сверено с текущей библиотекой</string>
+    <string name="vk_saved">Список сохранён на устройстве</string>
+    <string name="vk_incomplete">Исправьте пропущенные строки перед заменой сохранённого списка.</string>
+    <string name="vk_wait">Жду загрузки библиотеки…</string>
+    <string name="vk_refresh">Обновить из файла</string>
+    <string name="vk_access">При сохранении плеер запомнит доступ на чтение к этому списку для обновлений, если хранилище это разрешает.</string>
+    <string name="vk_pair">ВК · %1$s\nНа устройстве · %2$s</string>
+    <string name="vk_check_offer">Проверить раздачи · TagCleaner</string>
+    <string name="vk_need_cleaner">Установите TagCleaner версии 1.15 или новее</string>
+</resources>

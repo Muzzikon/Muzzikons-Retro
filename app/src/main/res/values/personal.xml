@@ -1,0 +1,66 @@
+<resources>
+    <string-array name="credit_roles">
+        <item>All tracks</item>
+        <item>Solo</item>
+        <item>Collaborations</item>
+        <item>Remixes</item>
+        <item>Featured</item>
+    </string-array>
+    <string name="project_link">Related project · %1$s</string>
+    <string name="refresh_personal">Refresh library</string>
+    <string name="personal_folders">Music folders</string>
+    <string name="recursive_folder">Include subfolders</string>
+    <string name="exclude_folder">Exclude folder</string>
+    <string name="full_scan_personal">Full rescan</string>
+    <string name="add_folder_personal">Add folder</string>
+    <string name="folder_hint">Use the system library when no folders are selected.</string>
+    <string name="scan_result">Checked %1$d · refreshed %2$d · failed %3$d</string>
+    <string name="local_folder">Choose a folder in local storage</string>
+    <string name="refreshing_library">Refresh in progress…</string>
+    <string name="refresh_failure">Could not refresh the library</string>
+    <string name="direct_only">This folder only</string>
+    <string name="remove_rule">Remove rule</string>
+    <string name="exact_credit">Exact artist</string>
+    <string name="personal_done">Done</string>
+    <string name="personal_start">Start scan</string>
+    <string name="folder_edit_hint">Tap a folder to change its rule or remove it from this list.</string>
+    <string name="full_scan_warning">Every available file will be sent to the system scanner. This may take a while. For new songs, use Refresh library.</string>
+    <string name="personal_search_hint">Song, artist or album</string>
+    <string name="exact_hint">Enter the full artist name without a song title</string>
+    <string name="personal_editor">Edit in TagCleaner</string>
+    <string name="role_filter">Filter tracks by role</string>
+    <string name="by_title">By title</string>
+    <string name="by_credit">By performer</string>
+    <string name="credit_solo">Solo</string>
+    <string name="credit_joint">Collaborations</string>
+    <string name="credit_remix">Remixes by this artist</string>
+    <string name="credit_guest">Guest appearances</string>
+    <string name="credit_others">Remixes by other artists</string>
+    <string name="credit_partial">Partial matches</string>
+    <string name="vk_action">VK</string>
+    <string name="vk_title">Compare VK list</string>
+    <string name="vk_guide">Paste a list or open a UTF-8 TXT, TSV or M3U file. One Artist — Title per line. Only names and titles are stored locally. No account connection.</string>
+    <string name="vk_file">Open list</string>
+    <string name="vk_paste">Paste list</string>
+    <string name="vk_compare">Compare</string>
+    <string name="vk_forget">Forget saved list</string>
+    <string name="vk_bad">Cannot read list. Check the format and size (up to 2 MB and 20,000 tracks).</string>
+    <string name="vk_count">In list %1$d   ·   Found %2$d   ·   Skipped %3$d</string>
+    <string name="vk_added">New and missing</string>
+    <string name="vk_missing">Missing on device</string>
+    <string name="vk_review">Same title, check artist</string>
+    <string name="vk_search">Search for the release. Check the uploader and download terms on the source page.</string>
+    <string name="vk_save">Save as reference</string>
+    <string name="vk_busy">Comparing…</string>
+    <string name="vk_empty">No matches to review</string>
+    <string name="vk_open_error">No browser available</string>
+    <string name="vk_known">Saved list · compared with your current library</string>
+    <string name="vk_saved">Saved on this device</string>
+    <string name="vk_incomplete">Fix skipped rows before replacing the saved list.</string>
+    <string name="vk_wait">Waiting for the music library…</string>
+    <string name="vk_refresh">Refresh from file</string>
+    <string name="vk_access">Saving also remembers read access to this list for future updates, if supported.</string>
+    <string name="vk_pair">VK · %1$s\nOn device · %2$s</string>
+    <string name="vk_check_offer">Check free releases · TagCleaner</string>
+    <string name="vk_need_cleaner">Install TagCleaner 1.15 or later</string>
+</resources>

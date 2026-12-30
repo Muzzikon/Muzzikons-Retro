@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Список для Muzzikon’s Retro</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f5f1;--card:#fff;--ink:#25232b;--sub:#625c67;--line:#ded9d4;--tint:#ffbb94;--mark:#91451b}
+@media(prefers-color-scheme:dark){:root{--bg:#171619;--card:#242226;--ink:#f8f4ef;--sub:#c4bdc5;--line:#49454c;--mark:#ffbb94}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1050px;padding:5vh 5vw;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{font-weight:700;color:var(--mark)}h1{font-size:clamp(27px,4vw,38px);letter-spacing:-.04em;line-height:1.2;margin:16px 0 8px}
+p,small{color:var(--sub);margin:6px 0 18px}main{display:grid;grid-template-columns:1fr 1fr;gap:16px}section{background:var(--card);border:1px solid var(--line);padding:20px;border-radius:20px;min-width:0}
+label,strong{font-weight:650;display:block;margin-bottom:10px}
+textarea,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;width:100%;margin-bottom:10px}
+textarea{height:245px;resize:vertical;background:var(--bg)}button{cursor:pointer;font-weight:600}button:disabled{opacity:.48;cursor:default}#save{background:var(--tint);color:#371e11;border-color:transparent}
+#preview{height:245px;overflow:auto;margin:10px 0;padding-right:6px}article{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+article span{display:block;color:var(--sub);font-size:14px}#status{color:var(--mark);margin-bottom:8px}footer{margin-top:18px;color:var(--sub)}
+@media(max-width:720px){main{grid-template-columns:1fr}body{padding:20px 12px}textarea,#preview{height:180px}}
+</style>
+<header>◉　Muzzikon’s Retro</header>
+<h1>Перенос списка из ВК</h1>
+<p>Выделите треки на странице ВК и вставьте скопированный текст. Обработка идёт на этом устройстве.</p>
+<main><section>
+<label for="source">1　Список треков</label>
+<select id="format" aria-label="Порядок строк">
+<option value="line">Артист — Название или TSV</option>
+<option value="title">Две строки · сначала название</option>
+<option value="artist">Две строки · сначала артист</option>
+</select>
+<textarea id="source" spellcheck="false" placeholder="RIOT — Earthquake&#10;Ray Volpe — Wet Napkin (Algo Remix)"></textarea>
+<button id="reset">Очистить</button>
+<small>Для текста в две строки выберите порядок сверху. Отдельные строки с длительностью будут пропущены.</small>
+</section><section>
+<strong>2　Проверьте названия и артистов</strong>
+<div id="status" role="status"></div><div id="preview"></div>
+<button id="save" disabled>Сохранить список TSV</button>
+<small id="note">В файл попадут только названия и исполнители. Для повторной сверки обновляйте тот же файл.</small>
+</section></main>
+<footer>На телефоне откройте «Поиск» → «ВК» → «Открыть список». Выберите файл и нажмите «Запомнить список». После его обновления нажмите «Обновить из файла».</footer>
+<script>
+function parse(raw,fmt){
+ const rows=[],seen=new Set(),bad=[],pair=[];
+ let dup=0;
+ const add=(a,t,i)=>{
+   a=a.trim();t=t.trim();
+   if(!a||!t||a.length+t.length>1023||/[<>\\\x00-\x1f]|:\/\//.test(a+t)||/^[=+@-]/.test(a)||/^[=+@-]/.test(t)||![a,t].every(v=>/[\p{L}\p{N}]/u.test(v))){bad.push(i);return}
+   const key=a+'\t'+t;
+   if(seen.has(key)){dup++;return}
+   seen.add(key);rows.push([a,t])
+ };
+ for(const [index,line] of raw.replace(/^\uFEFF/,'').split(/\r\n?|\n/).entries()){
+   const s=line.trim(),i=index+1;
+   if(!s)continue;
+   if(fmt==='line'){
+     if(index===0&&/^(artist\ttitle|исполнитель\tназвание)$/i.test(s))continue;
+     const m=s.includes('\t')?s.match(/^([^\t]+)\t([^\t]+)$/):s.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+     if(m)add(m[1],m[2],i);else bad.push(i)
+   }else{
+     if(/^(?:\d{1,2}:)?\d{1,3}:[0-5]\d$/.test(s))continue;
+     if(!pair.length)pair.push(s,i);
+     else{if(fmt==='title')add(s,pair[0],pair[1]);else add(pair[0],s,pair[1]);pair.length=0}
+   }
+ }
+ if(pair.length)bad.push(pair[1]);
+ return {rows,dup,bad}
+}
+const el=id=>document.getElementById(id),source=el('source'),format=el('format'),save=el('save'),preview=el('preview');
+let file=null,handle=null;
+const initialNote=el('note').textContent;
+function render(){
+ save.disabled=true;file=null;preview.replaceChildren();el('note').textContent=initialNote;
+ if(source.value.length>2097152){el('status').textContent='Слишком много текста. Разделите список.';return}
+ const {rows,dup,bad}=parse(source.value,format.value);
+ el('status').textContent='Треков '+rows.length+' · Повторов '+dup;
+ if(bad.length)el('status').textContent+=' · Проверьте строки '+bad.slice(0,8).join(', ')+(bad.length>8?'…':'');
+ let shown=0;
+ function more(){
+   const end=Math.min(shown+100,rows.length);
+   for(;shown<end;shown++){
+     const [a,t]=rows[shown],item=document.createElement('article'),artist=document.createElement('span');
+     item.textContent=t;artist.textContent=a;item.append(artist);preview.append(item)
+   }
+   if(shown<rows.length){const b=document.createElement('button');b.textContent='Показать ещё';b.onclick=()=>{b.remove();more()};preview.append(b)}
+ }
+ more();preview.scrollTop=0;
+ if(bad.length||!rows.length)return;
+ file=new Blob(['Artist\tTitle\n'+rows.map(row=>row.join('\t')).join('\n')],{type:'text/tab-separated-values;charset=utf-8'});
+ if(file.size>2097152||rows.length>20000){el('status').textContent='Разделите список на части до 2 МБ и 20 000 треков.';return}
+ save.disabled=false
+}
+source.oninput=format.onchange=render;
+el('reset').onclick=()=>{source.value='';handle=null;save.textContent='Сохранить список TSV';render();source.focus()};
+save.onclick=async()=>{
+ const data=file;if(!data)return;
+ source.disabled=format.disabled=el('reset').disabled=save.disabled=true;
+ try{
+   if(window.showSaveFilePicker){
+     const path=handle||await window.showSaveFilePicker({suggestedName:'Retro-VK.tsv',types:[{description:'TSV',accept:{'text/tab-separated-values':['.tsv']}}]});
+     if(handle&&!confirm('Заменить содержимое '+path.name+' текущим списком?'))return;
+     const writer=await path.createWritable();await writer.write(data);await writer.close();handle=path;save.textContent='Обновить '+path.name;
+   }else{
+     const link=document.createElement('a');link.href=URL.createObjectURL(data);link.download='Retro-VK.tsv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+   }
+   el('note').textContent='Передайте TSV на телефон или сохраните его в синхронизируемой папке.'
+ }catch(e){if(e.name!=='AbortError'){handle=null;save.textContent='Сохранить список TSV';el('note').textContent='Не удалось записать файл. Выберите другую папку.'}}
+ finally{source.disabled=format.disabled=el('reset').disabled=save.disabled=false}
+};
+render();
+</script></html>

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Muzzikon’s Retro · Список ВК",
+  "version": "1.0.0",
+  "description": "Собирает подписи треков на открытой странице ВК по нажатию.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

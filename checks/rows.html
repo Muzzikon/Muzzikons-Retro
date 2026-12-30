@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8>
+<div class="audio_row"><b class="audio_row__performers">Myro &amp; Oliverse</b><span class="audio_row__title_inner">A</span><span class="audio_row__title_extra">(RIOT Remix)</span></div>
+<div class="audio_row"><b class="audio_row__performers">Other</b></div>
+<div hidden class="audio_row"><b class="audio_row__performers">Hidden</b><span class="audio_row__title_inner">B</span></div>
+<script src="../Transfer/extension/rows.js"></script><script>
+const x=retroList('start');
+document.body.append(document.querySelector('.audio_row').cloneNode(true));
+const y=retroList('stop');
+const z=retroList('clear');
+document.title=JSON.stringify(x.rows)==='[["Myro & Oliverse","A (RIOT Remix)"]]'&&x.invalid===1&&y.rows.length===1&&!z.rows.length?'PASS':'FAIL'
+</script>
