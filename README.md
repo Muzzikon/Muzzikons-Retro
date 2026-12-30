@@ -2,7 +2,7 @@
 
 **Локальный музыкальный плеер для Android 7.0 и новее.** Независимая модификация [Retro Music Player](https://github.com/RetroMusicPlayer/RetroMusicPlayer) для коллекций с коллаборациями, ремиксами и разными написаниями имён артистов.
 
-[**Скачать APK**](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.10/Muzzikons-Retro-7.0.3-personal.10.apk) · [Все версии и SHA-256](https://github.com/Muzzikon/Muzzikons-Retro/releases) · [Руководство](docs/USER.md) · [Для разработчиков](docs/DEVELOPMENT.md) · [English](docs/EN.md)
+[**Скачать APK**](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.11/Muzzikons-Retro-7.0.3-personal.11.apk) · [Все версии и SHA-256](https://github.com/Muzzikon/Muzzikons-Retro/releases) · [Руководство](docs/USER.md) · [Для разработчиков](docs/DEVELOPMENT.md) · [English](docs/EN.md)
 
 ## Первые пять минут
 
@@ -27,7 +27,7 @@
 
 ### Список из ВК
 
-[Скачать инструменты переноса](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.10/Retro-Transfer.zip) · [Инструкция для Edge, Chrome и Windows](Transfer/README.md)
+[Скачать инструменты переноса](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.11/Retro-Transfer.zip) · [Инструкция для Edge, Chrome и Windows](Transfer/README.md)
 
 В плеере выберите **Поиск → ВК**. Можно вставить текст или открыть TXT, TSV, M3U. Расширение собирает подписи с открытой страницы по вашей команде. Полнота зависит от разметки и прокрутки. Прямого входа в ВК и фонового импорта аудио нет. Для проверки объявлений о раздаче нужен TagCleaner 1.15.0 или новее.
 

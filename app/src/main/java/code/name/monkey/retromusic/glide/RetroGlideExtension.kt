@@ -58,7 +58,7 @@ object RetroGlideExtension {
     }
 
     private fun getSongModel(song: Song, ignoreMediaStore: Boolean): Any {
-        return if (ignoreMediaStore) {
+        return if (ignoreMediaStore || code.name.monkey.retromusic.personal.LibraryTags.needsCover(song.id)) {
             AudioFileCover(song.data)
         } else {
             getMediaStoreAlbumCoverUri(song.albumId)

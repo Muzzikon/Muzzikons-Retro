@@ -29,6 +29,8 @@ class AudioFileCoverFetcher(private val model: AudioFileCover) : DataFetcher<Inp
         try {
             retriever.setDataSource(model.filePath)
             val picture = retriever.embeddedPicture
+                ?: if (model.filePath.endsWith(".mp3",true))
+                    code.name.monkey.retromusic.personal.EmbeddedId3.cover(model.filePath) else null
             stream = if (picture != null) {
                 ByteArrayInputStream(picture)
             } else {

@@ -70,7 +70,7 @@ cd Muzzikons-Retro
 ```sh
 base=app/src/main/java/code/name/monkey/retromusic/personal
 mkdir -p build
-kotlinc "$base/Credits.kt" "$base/FolderRules.kt" "$base/SearchIndex.kt" "$base/LibraryDiff.kt" checks/PersonalChecks.kt -include-runtime -d build/checks.jar
+kotlinc "$base/Credits.kt" "$base/FolderRules.kt" "$base/SearchIndex.kt" "$base/LibraryDiff.kt" "$base/EmbeddedId3.kt" checks/PersonalChecks.kt -include-runtime -d build/checks.jar
 java -jar build/checks.jar
 ```
 
@@ -79,7 +79,7 @@ java -jar build/checks.jar
 ```powershell
 $base = "app/src/main/java/code/name/monkey/retromusic/personal"
 New-Item -ItemType Directory -Force build
-kotlinc "$base/Credits.kt" "$base/FolderRules.kt" "$base/SearchIndex.kt" "$base/LibraryDiff.kt" checks/PersonalChecks.kt -include-runtime -d build/checks.jar
+kotlinc "$base/Credits.kt" "$base/FolderRules.kt" "$base/SearchIndex.kt" "$base/LibraryDiff.kt" "$base/EmbeddedId3.kt" checks/PersonalChecks.kt -include-runtime -d build/checks.jar
 java -jar build/checks.jar
 ```
 

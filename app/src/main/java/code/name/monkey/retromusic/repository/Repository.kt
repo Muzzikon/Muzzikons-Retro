@@ -164,7 +164,7 @@ class RealRepository(
 
     override suspend fun fetchGenres(): List<Genre> = genreRepository.genres()
 
-    override suspend fun allSongs(): List<Song> = songRepository.songs()
+    override suspend fun allSongs(): List<Song> = songRepository.librarySongs()
 
     override suspend fun search(query: String?, filter: Filter, genres: List<Genre>, playlists: List<PlaylistWithSongs>): MutableList<Any> =
         searchRepository.searchAll(context, query, filter, genres, playlists)

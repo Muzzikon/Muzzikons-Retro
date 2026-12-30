@@ -65,12 +65,13 @@ class RealAlbumRepository(private val songRepository: RealSongRepository) :
     }
 
     override fun album(albumId: Long): Album {
+        val ids = code.name.monkey.retromusic.personal.LibraryTags.sourceAlbums(albumId)
         val cursor = songRepository.makeSongCursor(
-            AudioColumns.ALBUM_ID + "=?",
-            arrayOf(albumId.toString()),
+            AudioColumns.ALBUM_ID + " IN (" + ids.joinToString { "?" } + ")",
+            ids.map { it.toString() }.toTypedArray(),
             getSongLoaderSortOrder()
         )
-        val songs = songRepository.songs(cursor)
+        val songs = songRepository.songs(cursor).filter { it.albumId == albumId }
         val album = Album(albumId, songs)
         return sortAlbumSongs(album)
     }

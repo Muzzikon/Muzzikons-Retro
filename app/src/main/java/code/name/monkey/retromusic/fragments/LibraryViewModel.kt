@@ -81,6 +81,14 @@ class LibraryViewModel(
             val songSnapshot = repository.allSongs()
             if (!isActive) return@launch
             songs.postValue(songSnapshot)
+            withContext(Main) {
+                val service = code.name.monkey.retromusic.helper.MusicPlayerRemote.musicService
+                val current = service?.currentSong
+                if (service != null && current != null) {
+                    songSnapshot.firstOrNull { it.id == current.id && it.data == current.data && it != current }
+                        ?.let { service.refreshTrack(it) }
+                }
+            }
 
             val albumSnapshot = repository.albumsForSongs(songSnapshot)
             if (!isActive) return@launch

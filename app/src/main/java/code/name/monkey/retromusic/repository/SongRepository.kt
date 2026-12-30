@@ -40,6 +40,7 @@ import java.text.Collator
  * Created by hemanths on 10/08/17.
  */
 interface SongRepository {
+    suspend fun librarySongs(): List<Song>
 
     fun songs(): List<Song>
 
@@ -58,6 +59,16 @@ interface SongRepository {
 
 class RealSongRepository(private val context: Context) : SongRepository {
 
+    override suspend fun librarySongs(): List<Song> {
+        val raw = mutableListOf<Song>()
+        makeSongCursor(null, null)?.use { cursor ->
+            while (cursor.moveToNext()) raw.add(getSongFromCursorImpl(cursor, true))
+        }
+        val checked = code.name.monkey.retromusic.personal.LibraryTags.inspect(raw)
+        checked.forEach { code.name.monkey.retromusic.personal.EditorCredits.load(context, it) }
+        return sortSnapshot(checked)
+    }
+
     override fun songs(): List<Song> {
         return sortedSongs(makeSongCursor(null, null))
     }
@@ -74,8 +85,11 @@ class RealSongRepository(private val context: Context) : SongRepository {
     }
 
     override fun sortedSongs(cursor: Cursor?): List<Song> {
+        return sortSnapshot(songs(cursor))
+    }
+
+    private fun sortSnapshot(songs: List<Song>): List<Song> {
         val collator = Collator.getInstance()
-        val songs = songs(cursor)
         return when (PreferenceUtil.songSortOrder) {
             SortOrder.SongSortOrder.SONG_A_Z -> {
                 songs.sortedWith{ s1, s2 -> collator.compare(s1.title, s2.title) }
@@ -128,7 +142,7 @@ class RealSongRepository(private val context: Context) : SongRepository {
     }
 
     private fun getSongFromCursorImpl(
-        cursor: Cursor
+        cursor: Cursor, raw: Boolean = false
     ): Song {
         val id = cursor.getLong(AudioColumns._ID)
         val generation = cursor.getColumnIndex("generation_modified")
@@ -148,7 +162,7 @@ class RealSongRepository(private val context: Context) : SongRepository {
         if (title.all { it == '?' }) {
             title = retrieveTitleFromFile(data) ?: title
         }
-        return Song(
+        val row = Song(
             id,
             title,
             trackNumber,
@@ -162,7 +176,10 @@ class RealSongRepository(private val context: Context) : SongRepository {
             artistName ?: "",
             composer ?: "",
             albumArtist ?: ""
-        ).also { code.name.monkey.retromusic.personal.EditorCredits.load(context, it) }
+        )
+        if (raw) return row
+        return code.name.monkey.retromusic.personal.LibraryTags.resolve(row)
+            .also { code.name.monkey.retromusic.personal.EditorCredits.load(context, it) }
     }
 
     @JvmOverloads

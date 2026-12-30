@@ -6,7 +6,33 @@ import code.name.monkey.retromusic.personal.FolderRules
 import code.name.monkey.retromusic.personal.LibraryDiff
 import code.name.monkey.retromusic.personal.SearchIndex.Part
 
+import code.name.monkey.retromusic.personal.EmbeddedId3
+
+private fun checkEmbeddedTags() {
+    val file = java.io.File.createTempFile("retro-id3", ".mp3")
+    try {
+        for (version in 3..4) {
+            fun size(n: Int) = if (version == 4) byteArrayOf(0,0,(n/128).toByte(),(n%128).toByte())
+                else byteArrayOf(0,0,0,n.toByte())
+            fun frame(key: String, data: ByteArray) =
+                key.toByteArray() + size(data.size) + byteArrayOf(0,0) + data
+            val image = ByteArray(160) { 42 }
+            val body = frame("APIC", byteArrayOf(0,0,3,0) + image) +
+                frame("TALB",byteArrayOf(0) + "5K EP".toByteArray())
+            val header = "ID3".toByteArray() + byteArrayOf(version.toByte(),0,0,0,0,1,(body.size-128).toByte())
+            file.writeBytes(header + body)
+            check(EmbeddedId3.tags(file.path)["TALB"] == "5K EP")
+            check(EmbeddedId3.cover(file.path).contentEquals(image))
+            file.writeBytes(header)
+            check(EmbeddedId3.tags(file.path).isEmpty())
+        }
+    } finally {
+        file.delete()
+    }
+}
+
 fun main() {
+    checkEmbeddedTags()
     val mix = Track("Ray Volpe", "Wet Napkin (Chime & Ace Aura Remix)", "Ignored", "Various")
     check(mix.titleRank(Query("napkin wet")) == 2)
     check(mix.titleRank(Query("ray")) == -1)
