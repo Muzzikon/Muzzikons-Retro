@@ -110,4 +110,8 @@
     <string name="catalog_folder">Choose folder</string>
     <string name="catalog_back">Close YouTube Music</string>
     <string name="catalog_search">Download · Audius and Openverse</string>
+    <string name="pages_title">Artist pages</string>
+    <string name="pages_go">Open page</string>
+    <string name="pages_add">Replace artist pages with %1$d entries? Your VK list will stay unchanged.</string>
+    <string name="pages_remove">Remove artist pages? Your VK list and music will stay unchanged.</string>
 </resources>

@@ -21,8 +21,8 @@ android {
         }
 
         applicationId = "io.github.muzzikon.retropersonal"
-        versionCode = 10715
-        versionName = "7.0.3-personal.13"
+        versionCode = 10716
+        versionName = "7.0.3-personal.14"
 
         val lastFmKey = providers.gradleProperty("retroLastFmKey").orElse("").get()
         require(lastFmKey.isEmpty() || lastFmKey.matches(Regex("[a-zA-Z0-9]{16,64}")))

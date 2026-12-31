@@ -110,4 +110,8 @@
     <string name="catalog_folder">Выбрать папку</string>
     <string name="catalog_back">Закрыть YouTube Music</string>
     <string name="catalog_search">Скачать · Audius и Openverse</string>
+    <string name="pages_title">Страницы авторов</string>
+    <string name="pages_go">Открыть страницу</string>
+    <string name="pages_add">Загрузить список страниц авторов (%1$d)? Он заменит предыдущий список страниц. Список ВК сохранится.</string>
+    <string name="pages_remove">Удалить список страниц авторов? Список ВК и музыка сохранятся.</string>
 </resources>

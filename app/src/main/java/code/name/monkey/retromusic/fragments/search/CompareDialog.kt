@@ -177,7 +177,7 @@ class CompareDialog : DialogFragment() {
     }
     private val open = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            fromDocument(uri)
+            importDocument(uri)
         }
     }
 
@@ -220,6 +220,118 @@ class CompareDialog : DialogFragment() {
             isAllCaps = false
             setOnClickListener { run() }
         }, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    private data class Page(val track: LibraryDiff.Row, val url: Uri, val note: String)
+    private val pageFile by lazy { AtomicFile(File(requireContext().noBackupFilesDir,"artist-pages.tsv")) }
+    private var pages = emptyList<Page>()
+
+    private fun parsePages(text: String): List<Page> {
+        require(text.length <= 256*1024 && '\uFFFD' !in text)
+        val lines = text.removePrefix("\uFEFF").lineSequence().iterator()
+        require(lines.next() == "RETRO-PAGES-1")
+        val parsed = lines.asSequence().filter { it.isNotBlank() }.map { line ->
+            val f = line.split('\t')
+            require(f.size == 4 && f.all { it.length in 1..300 && it.none(Char::isISOControl) })
+            val u = Uri.parse(f[2])
+            require(u.scheme == "https" && u.encodedAuthority == u.host &&
+                u.host in setOf("ncs.io","laylo.com","hypeddit.com","www.toneden.io") &&
+                u.encodedPath.orEmpty().matches(Regex("/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*/?")) &&
+                u.query == null && u.fragment == null)
+            val track = LibraryDiff.Row(f[0],f[1])
+            require(track.credit.isNotBlank() && track.song.isNotBlank())
+            Page(track,u,f[3])
+        }.toList()
+        require(parsed.size in 1..500 && parsed.distinctBy { it.track.key }.size == parsed.size)
+        return parsed
+    }
+
+    private fun showPage(item: Page) {
+        child = MaterialAlertDialogBuilder(requireContext()).setTitle(item.track.toString())
+            .setMessage(item.note + "\n\n" + item.url)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(R.string.pages_go) { _,_ ->
+                val extras = Bundle().apply {
+                    putBinder("android.support.customtabs.extra.SESSION",null)
+                    putInt("android.support.customtabs.extra.TITLE_VISIBILITY",1)
+                }
+                try { startActivity(Intent(Intent.ACTION_VIEW,item.url).putExtras(extras)) }
+                catch (_: ActivityNotFoundException) { toast(R.string.vk_open_error) }
+            }.show()
+    }
+
+    private fun showPages() {
+        val items = pages
+        val adapter = object : ArrayAdapter<Page>(requireContext(), android.R.layout.simple_list_item_2, items) {
+            override fun getView(position: Int, convertView: android.view.View?, parent: ViewGroup): android.view.View {
+                val item = items[position]
+                val pad = (parent.resources.displayMetrics.density * 12).toInt()
+                val row = convertView as? LinearLayout ?: LinearLayout(parent.context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(2*pad,pad,2*pad,pad)
+                    addView(TextView(context).apply {
+                        textSize = 16f
+                        setTypeface(typeface,android.graphics.Typeface.BOLD)
+                    })
+                    addView(TextView(context).apply {
+                        setPadding(0,pad/3,0,0)
+                        textSize = 14f
+                        alpha = 0.82f
+                    })
+                }
+                (row.getChildAt(0) as TextView).text = item.track.title
+                (row.getChildAt(1) as TextView).text = item.track.artist + "\n" + item.url.host + " · " + item.note
+                return row
+            }
+        }
+        child = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.pages_title)
+            .setAdapter(adapter) { _,i ->
+                showPage(items[i])
+            }.setNegativeButton(android.R.string.cancel,null)
+            .setNeutralButton(R.string.vk_forget) { _,_ ->
+                child = MaterialAlertDialogBuilder(requireContext()).setMessage(R.string.pages_remove)
+                    .setNegativeButton(android.R.string.cancel,null)
+                    .setPositiveButton(android.R.string.ok) { _,_ ->
+                        pageFile.delete()
+                        compare { pending }
+                    }.show()
+            }.show()
+    }
+
+    private fun importDocument(uri: Uri) {
+        val resolver = requireContext().contentResolver
+        lifecycleScope.launch {
+            try {
+                val content = withContext(Dispatchers.IO) {
+                    requireNotNull(resolver.openInputStream(uri)).use { readTextLimited(it) }
+                }
+                if (content.removePrefix("\uFEFF").lineSequence().firstOrNull() != "RETRO-PAGES-1") {
+                    webImport = false
+                    document = uri
+                    compare { LibraryDiff.parse(content) }
+                    return@launch
+                }
+                val count = withContext(Dispatchers.Default) { parsePages(content).size }
+                child = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.pages_title)
+                    .setMessage(getString(R.string.pages_add,count))
+                    .setNegativeButton(android.R.string.cancel,null)
+                    .setPositiveButton(android.R.string.ok) { _,_ ->
+                        val target = pageFile
+                        lifecycleScope.launch {
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    val out = target.startWrite()
+                                    try { out.write(content.toByteArray()); target.finishWrite(out) }
+                                    catch (e: Exception) { target.failWrite(out); throw e }
+                                }
+                                compare { pending }
+                            } catch(e: CancellationException) { throw e }
+                            catch(_: Exception) { toast(R.string.vk_bad) }
+                        }
+                    }.show()
+            } catch(e: CancellationException) { throw e }
+            catch(_: Exception) { toast(R.string.vk_bad) }
+        }
     }
 
     private fun fromDocument(uri: Uri) {
@@ -277,7 +389,9 @@ class CompareDialog : DialogFragment() {
         }
     }
 
-    private fun read(stream: InputStream): LibraryDiff.ListData {
+    private fun read(stream: InputStream) = LibraryDiff.parse(readTextLimited(stream))
+
+    private fun readTextLimited(stream: InputStream): String {
         val bytes = ByteArray(LibraryDiff.LIMIT + 1)
         var count = 0
         while (count < bytes.size) {
@@ -287,7 +401,7 @@ class CompareDialog : DialogFragment() {
             count += n
         }
         require(count <= LibraryDiff.LIMIT)
-        return LibraryDiff.parse(String(bytes, 0, count, Charsets.UTF_8))
+        return String(bytes, 0, count, Charsets.UTF_8)
     }
 
     private fun compare(source: () -> LibraryDiff.ListData?) {
@@ -295,8 +409,14 @@ class CompareDialog : DialogFragment() {
         job?.cancel()
         reset(R.string.vk_busy)
         val file = saved
+        val reference = pageFile
         job = lifecycleScope.launch {
             try {
+                pages = withContext(Dispatchers.IO) {
+                    try { reference.openRead().use { parsePages(readTextLimited(it)) } }
+                    catch (_: java.io.IOException) { emptyList() }
+                    catch (_: IllegalArgumentException) { emptyList() }
+                }
                 val previous = withContext(Dispatchers.IO) {
                     try { file.openRead().use { read(it) } }
                     catch (_: java.io.FileNotFoundException) { null }
@@ -354,8 +474,9 @@ class CompareDialog : DialogFragment() {
                         action(getString(android.R.string.cancel)) { document = null; compare { null } }
                     } else if (list.skipped > 0) note(getString(R.string.vk_incomplete))
                 }
+                if (pages.isNotEmpty()) action(getString(R.string.pages_title) + " · " + pages.size) { showPages() }
                 inputs()
-                if (list != null) action(getString(R.string.vk_import)) {
+                if (list != null || pages.isNotEmpty()) action(getString(R.string.vk_import)) {
                     pickAudio.launch(arrayOf("audio/*"))
                 }
                 if (list != null) action(getString(R.string.vk_rescan)) {
@@ -436,13 +557,16 @@ class CompareDialog : DialogFragment() {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url + query))) }
             catch (_: ActivityNotFoundException) { toast(R.string.vk_open_error) }
         }
-        val options = arrayOf(getString(R.string.catalog_search),"YouTube Music",getString(R.string.vk_x_library), getString(R.string.vk_import),
+        val linked = pages.firstOrNull { it.track.key == row.key }
+        val options = listOfNotNull(linked?.let { getString(R.string.pages_go) + " · " + it.url.host },
+            getString(R.string.catalog_search),"YouTube Music",getString(R.string.vk_x_library), getString(R.string.vk_import),
             getString(R.string.vk_free), getString(R.string.vk_gates),
             getString(R.string.vk_bandcamp), getString(R.string.vk_check_offer),
-            "SoundCloud", "Bandcamp", getString(R.string.vk_copy))
+            "SoundCloud", "Bandcamp", getString(R.string.vk_copy)).toTypedArray()
         child = MaterialAlertDialogBuilder(requireContext()).setTitle(row.toString())
             .setItems(options) { _, which ->
-                when (which - 2) {
+                when (which - (if (linked == null) 2 else 3)) {
+                    -3 -> linked?.let(::showPage)
                     -2 -> catalog(text)
                     -1 -> youtube(query)
                     0 -> {

@@ -2,7 +2,7 @@
 
 **Локальный музыкальный плеер для Android 7.0 и новее.** Независимая модификация [Retro Music Player](https://github.com/RetroMusicPlayer/RetroMusicPlayer) для коллекций с коллаборациями, ремиксами и разными написаниями имён артистов.
 
-[**Скачать APK**](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.13/Muzzikons-Retro-7.0.3-personal.13.apk) · [Все версии и SHA-256](https://github.com/Muzzikon/Muzzikons-Retro/releases) · [Руководство](docs/USER.md) · [Для разработчиков](docs/DEVELOPMENT.md) · [English](docs/EN.md)
+[**Скачать APK**](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.14/Muzzikons-Retro-7.0.3-personal.14.apk) · [Все версии и SHA-256](https://github.com/Muzzikon/Muzzikons-Retro/releases) · [Руководство](docs/USER.md) · [Для разработчиков](docs/DEVELOPMENT.md) · [English](docs/EN.md)
 
 ## Первые пять минут
 
@@ -25,9 +25,13 @@
 
 Сделайте резервную копию в оригинале и проверьте восстановление в модификации до удаления старого приложения. История прослушивания и очередь не входят в штатный архив. [Как перенести данные](docs/USER.md#перенос).
 
+### Страницы авторов
+
+Через **Поиск → ВК → Открыть список** можно импортировать [отдельный TSV со страницами авторов](docs/DEVELOPMENT.md#формат-страниц-авторов). Ссылки открываются по вашему выбору. Условия загрузки определяет площадка.
+
 ### Список из ВК
 
-[Скачать инструменты переноса](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.13/Retro-Transfer.zip) · [Инструкция для Edge, Chrome и Windows](Transfer/README.md)
+[Скачать инструменты переноса](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.14/Retro-Transfer.zip) · [Инструкция для Edge, Chrome и Windows](Transfer/README.md)
 
 Откройте **Поиск → ВК → Открыть мой плейлист ВК**. Войдите на странице ВК, откройте «Мои треки» и нажмите «Собрать». Прокрутите список, чтобы загрузить следующие строки. Нажмите «Сравнить» и выберите нужные записи. Без входа можно вставить текст или открыть TXT, TSV и M3U.
 
