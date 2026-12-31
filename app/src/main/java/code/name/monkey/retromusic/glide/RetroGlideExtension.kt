@@ -102,8 +102,8 @@ object RetroGlideExtension {
     ): RequestBuilder<T> {
         return diskCacheStrategy(DEFAULT_DISK_CACHE_STRATEGY_ARTIST)
             .priority(Priority.LOW)
-            .error(getDrawable(DEFAULT_ARTIST_IMAGE))
-            .placeholder(getDrawable(DEFAULT_ARTIST_IMAGE))
+            .error(code.name.monkey.retromusic.personal.Initials(artist.name))
+            .placeholder(code.name.monkey.retromusic.personal.Initials(artist.name))
             .override(SIZE_ORIGINAL, SIZE_ORIGINAL)
             .signature(createSignature(artist))
     }

@@ -67,6 +67,15 @@ class LibraryDialog : DialogFragment() {
         } else {
             summary.setText(if (rules.isEmpty()) R.string.folder_hint else R.string.folder_edit_hint)
             val list = content.findViewById<android.widget.LinearLayout>(R.id.folder_list)
+            val prefs = requireContext().getSharedPreferences("personal_library",0)
+            list.addView(com.google.android.material.materialswitch.MaterialSwitch(list.context).apply {
+                setText(R.string.vk_top_guests)
+                isChecked = prefs.getBoolean("topGuests",false)
+                setOnCheckedChangeListener { _,checked ->
+                    prefs.edit().putBoolean("topGuests",checked).apply()
+                    library.onMediaStoreChanged()
+                }
+            })
             for (rule in rules) {
                 val label = when(rule.first()) {
                     '+' -> R.string.recursive_folder

@@ -37,6 +37,15 @@ class SimpleSongAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         super.onBindViewHolder(holder, position)
+        val song = dataSet[position]
+        val remixer = code.name.monkey.retromusic.personal.EditorCredits.remixer(song.id)
+        holder.title?.apply {
+            setSingleLine(false)
+            maxLines = Int.MAX_VALUE
+            ellipsize = null
+            text = if (remixer.isNotBlank() && !song.title.contains(remixer,true) &&
+                !song.title.contains("remix",true)) song.title + "\n" + remixer + " Remix" else song.title
+        }
         val fixedTrackNumber = MusicUtil.getFixedTrackNumber(dataSet[position].trackNumber)
 
         holder.imageText?.text = if (fixedTrackNumber > 0) fixedTrackNumber.toString() else "-"

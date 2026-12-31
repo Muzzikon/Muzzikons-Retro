@@ -85,7 +85,22 @@ class RealTopPlayedRepository(
     }
 
     override fun topArtists(): List<Artist> {
-        return artistRepository.splitIntoArtists(topAlbums())
+        val guests = context.getSharedPreferences("personal_library",0).getBoolean("topGuests",false)
+        val groups = linkedMapOf<String,MutableList<Song>>()
+        val names = mutableMapOf<String,String>()
+        for (song in topTracks()) {
+            val credits = code.name.monkey.retromusic.personal.Credits
+            val remix = code.name.monkey.retromusic.personal.EditorCredits.remixer(song.id)
+            for (name in credits.topNames(song.artistName,song.title,remix,guests)) {
+                val key = credits.key(name)
+                names.putIfAbsent(key,name)
+                groups.getOrPut(key) { mutableListOf() }.add(song)
+            }
+        }
+        return groups.map { (key,songs) ->
+            Artist(code.name.monkey.retromusic.personal.Credits.id(key),
+                albumRepository.splitIntoAlbums(songs,sorted=false),false,names.getValue(key))
+        }
     }
 
 

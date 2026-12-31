@@ -45,6 +45,13 @@ object LibraryDiff {
         return ListData(unique.values.toList(), skipped)
     }
 
+    fun merge(incoming: ListData, previous: ListData): ListData {
+        require(incoming.skipped == 0 && previous.skipped == 0)
+        val rows = (incoming.rows + previous.rows).distinctBy { it.key }
+        require(rows.size <= 20000)
+        return ListData(rows,0)
+    }
+
     fun compare(list: List<Row>, local: Iterable<Row>, previous: List<Row>?): Report {
         val wanted = list.mapTo(hashSetOf()) { it.song }
         val songs = hashMapOf<String, MutableSet<String>>()

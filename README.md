@@ -2,7 +2,7 @@
 
 **Локальный музыкальный плеер для Android 7.0 и новее.** Независимая модификация [Retro Music Player](https://github.com/RetroMusicPlayer/RetroMusicPlayer) для коллекций с коллаборациями, ремиксами и разными написаниями имён артистов.
 
-[**Скачать APK**](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.11/Muzzikons-Retro-7.0.3-personal.11.apk) · [Все версии и SHA-256](https://github.com/Muzzikon/Muzzikons-Retro/releases) · [Руководство](docs/USER.md) · [Для разработчиков](docs/DEVELOPMENT.md) · [English](docs/EN.md)
+[**Скачать APK**](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.13/Muzzikons-Retro-7.0.3-personal.13.apk) · [Все версии и SHA-256](https://github.com/Muzzikon/Muzzikons-Retro/releases) · [Руководство](docs/USER.md) · [Для разработчиков](docs/DEVELOPMENT.md) · [English](docs/EN.md)
 
 ## Первые пять минут
 
@@ -19,7 +19,7 @@
 | Гибкий поиск | Попробуйте `Samplifire TYNAN robert`. Порядок слов и оформление можно менять. |
 | Папки | Можно включить отдельный каталог, всё дерево или исключить подпапку. |
 | Редактирование | [TagCleaner для Android](https://github.com/Muzzikon/TagCleaner/releases/tag/android-v1.15.0) открывается из меню трека. После возвращения плеер обновляет сведения. |
-| Сверка с ВК | Сравните текстовый список с локальной библиотекой. Плеер отдельно показывает новые, отсутствующие и спорные позиции. |
+| Сверка с ВК | Откройте плейлист ВК в плеере или импортируйте список из файла. Плеер отдельно показывает новые, отсутствующие и спорные позиции. |
 
 ### Если у вас уже есть Retro Music
 
@@ -27,9 +27,11 @@
 
 ### Список из ВК
 
-[Скачать инструменты переноса](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.11/Retro-Transfer.zip) · [Инструкция для Edge, Chrome и Windows](Transfer/README.md)
+[Скачать инструменты переноса](https://github.com/Muzzikon/Muzzikons-Retro/releases/download/v7.0.3-personal.13/Retro-Transfer.zip) · [Инструкция для Edge, Chrome и Windows](Transfer/README.md)
 
-В плеере выберите **Поиск → ВК**. Можно вставить текст или открыть TXT, TSV, M3U. Расширение собирает подписи с открытой страницы по вашей команде. Полнота зависит от разметки и прокрутки. Прямого входа в ВК и фонового импорта аудио нет. Для проверки объявлений о раздаче нужен TagCleaner 1.15.0 или новее.
+Откройте **Поиск → ВК → Открыть мой плейлист ВК**. Войдите на странице ВК, откройте «Мои треки» и нажмите «Собрать». Прокрутите список, чтобы загрузить следующие строки. Нажмите «Сравнить» и выберите нужные записи. Без входа можно вставить текст или открыть TXT, TSV и M3U.
+
+В разделе **Нет на устройстве** нажмите на трек. Retro ищет доступные для скачивания файлы в Audius и Openverse. Проверьте версию и длительность перед выбором папки. Поиск в YouTube Music открывается внутри плеера. Поисковый запрос передаётся выбранным сервисам. Аудио из ВК и YouTube Music в файлы не экспортируется.
 
 ## Поддержка и исходники
 

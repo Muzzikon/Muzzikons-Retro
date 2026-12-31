@@ -55,6 +55,8 @@ cd Muzzikons-Retro
 | Сверка и хранение списка | personal/LibraryDiff.kt, fragments/search/CompareDialog.kt |
 | Фильтры поиска | fragments/search/SearchFragment.kt, res/layout/fragment_search.xml |
 | Локальные данные, состояние | repository/Repository.kt, fragments/LibraryViewModel.kt, db/ |
+| Встроенный список ВК | fragments/search/VkPlaylist.kt, CompareDialog.kt и personal/LibraryDiff.kt |
+| Поиск файлов и проверка копии | fragments/search/MusicCatalog.kt и personal/ImportTrack.kt |
 | Импорт с компьютера | Transfer/extension, Transfer/Send.pyw, VK-list.html |
 
 Интерфейс построен на XML, Fragments и ViewBinding. Обращения к MediaStore, БД, сети и файлам выполняйте вне главного потока. Для сравнения используют нормализованное название с версией и отсортированный набор участников. Алгоритм не вычисляет аудиоотпечатки. Списки известных групп и псевдонимов ограничены. При расширении правил добавляйте положительные и отрицательные примеры.

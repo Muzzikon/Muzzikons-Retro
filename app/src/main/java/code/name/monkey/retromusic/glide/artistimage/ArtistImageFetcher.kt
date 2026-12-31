@@ -44,15 +44,15 @@ class ArtistImageFetcher(
             if (!MusicUtil.isArtistNameUnknown(model.artist.name) &&
                 PreferenceUtil.isAllowedToDownloadMetadata(context)
             ) {
-                val artists = model.artist.name.split(",", "&")
-                response = deezerService.getArtistImage(artists[0])
+                response = deezerService.getArtistImage(model.artist.name)
                 response?.enqueue(object : Callback<DeezerResponse> {
                     override fun onResponse(
                         call: Call<DeezerResponse>,
                         response: Response<DeezerResponse>
                     ) {
                         if (!response.isSuccessful) {
-                            throw IOException("Request failed with code: " + response.code())
+                            callback.onDataReady(null)
+                            return
                         }
 
                         if (isCancelled) {
@@ -61,48 +61,29 @@ class ArtistImageFetcher(
                         }
 
                         try {
-                            val deezerResponse = response.body()
-                            val imageUrl =
-                                deezerResponse?.data?.get(0)?.let { getHighestQuality(it) }
-                            // Fragile way to detect a place holder image returned from Deezer:
-                            // ex: "https://e-cdns-images.dzcdn.net/images/artist//250x250-000000-80-0-0.jpg"
-                            // the double slash implies no artist identified
-                            val placeHolder = imageUrl?.contains("/images/artist//") ?: false
-                            if (!placeHolder) {
+                            val matches = response.body()?.data.orEmpty().filter {
+                                it.name.trim().equals(model.artist.name.trim(),true)
+                            }
+                            val imageUrl = matches.singleOrNull()?.let { getHighestQuality(it) }.orEmpty()
+                            if (imageUrl.startsWith("https://") && "/images/artist/" in imageUrl &&
+                                "/images/artist//" !in imageUrl) {
                                 streamFetcher = OkHttpStreamFetcher(okhttp, GlideUrl(imageUrl))
                                 streamFetcher?.loadData(priority, callback)
                             } else {
-                                callback.onDataReady(getFallbackAlbumImage())
+                                callback.onDataReady(null)
                             }
                         } catch (e: Exception) {
-                            callback.onDataReady(getFallbackAlbumImage())
+                            callback.onDataReady(null)
                         }
                     }
 
                     override fun onFailure(call: Call<DeezerResponse>, t: Throwable) {
-                        callback.onDataReady(getFallbackAlbumImage())
+                        callback.onDataReady(null)
                     }
                 })
             } else callback.onDataReady(null)
         } catch (e: Exception) {
             callback.onLoadFailed(e)
-        }
-    }
-
-    private fun getFallbackAlbumImage(): InputStream? {
-        model.artist.safeGetFirstAlbum().id.let { id->
-            return if (id != -1L) {
-                val imageUri = MusicUtil.getMediaStoreAlbumCoverUri(model.artist.safeGetFirstAlbum().id)
-                try {
-                    context.contentResolver.openInputStream(imageUri)
-                } catch (e: FileNotFoundException){
-                    null
-                } catch (e: UnsupportedOperationException) {
-                    null
-                }
-            } else {
-                null
-            }
         }
     }
 

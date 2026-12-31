@@ -33,7 +33,7 @@ object Credits {
 
     fun key(name: String): String =
         variants.firstOrNull { names -> names.any { it.equals(name,true) } }
-            ?.firstOrNull()?.lowercase() ?: name.lowercase()
+            ?.firstOrNull()?.lowercase() ?: name.replace('’', '\'').lowercase()
 
     fun roles(artist: String, title: String, remixer: String = ""): Map<String, Role> {
         val parts = feature.split(artist)
@@ -45,9 +45,17 @@ object Credits {
         if (remixer.isNotBlank()) {
             names(remixer).forEach { result[it] = Role.REMIX }
         } else remix.findAll(title).forEach { match ->
-            names(match.groupValues[1].replace(mixSubtitle, "")).forEach { result[it] = Role.REMIX }
+            names(match.groupValues[1].replace(mixSubtitle, "").replace(Regex("""(?i)['’]s$"""),"")).forEach { result[it] = Role.REMIX }
         }
         return result
+    }
+
+    fun topNames(artist: String, title: String, remixer: String = "", guests: Boolean = false): List<String> {
+        val roles = roles(artist,title,remixer)
+        val mix = roles.values.any { it == Role.REMIX }
+        return roles.filterValues {
+            if (mix) it == Role.REMIX else guests || it != Role.GUEST
+        }.keys.filterNot { it.equals("<unknown>",true) }.distinctBy(::key)
     }
 
     // Negative IDs live outside MediaStore and remain stable across rescans.
